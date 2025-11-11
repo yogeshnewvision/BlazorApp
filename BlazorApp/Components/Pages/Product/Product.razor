@@ -1,0 +1,84 @@
+﻿@page "/products"
+@using BlazorApp.Data
+@inject IProductService ProductService
+@inject NavigationManager NavigationManager
+
+<h3>Products</h3>
+
+<p>
+    <button type="button" class="btn btn-primary" @onclick="NewProduct">New Product</button>
+</p>
+
+@if (products is null)
+{
+    <p><em>Loading...</em></p>
+}
+else if (!products.Any())
+{
+    <p><em>No products found.</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Price</th>
+                <th>InStock</th>
+                <th>Created</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in products)
+            {
+                <tr>
+                    <td>@p.Name</td>
+                    <td>@p.Price.ToString("C")</td>
+                    <td>@(p.InStock ? "Yes" : "No")</td>
+                    <td>@p.CreatedAt.ToLocalTime().ToString("g")</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-link" @onclick="() => Details(p.Id)">Details</button>
+                        <button type="button" class="btn btn-sm btn-link" @onclick="() => Edit(p.Id)">Edit</button>
+                        <button type="button" class="btn btn-sm btn-link text-danger" @onclick="() => Delete(p.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<BlazorApp.Data.Product>? products;
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await ProductService.GetAllAsync();
+    }
+
+    // Use async Task for event handlers (optional), and a clear NavigationManager name
+    private void NewProduct()
+    {
+        NavigationManager.NavigateTo("/products/new");
+    }
+
+    private void Edit(Guid id)
+    {
+        NavigationManager.NavigateTo($"/products/edit/{id}");
+    }
+
+    private void Details(Guid id)
+    {
+        NavigationManager.NavigateTo($"/products/details/{id}");
+    }
+
+    private void Delete(Guid id)
+    {
+        NavigationManager.NavigateTo($"/products/delete/{id}");
+    }
+
+    void Cancel()
+    {
+        NavigationManager.NavigateTo("/fetchuserdetails");
+    }
+}

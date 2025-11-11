@@ -1,0 +1,38 @@
+﻿@page "/products/delete/{Id:guid}"
+@using BlazorApp.Data
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+
+<h3>Delete Product</h3>
+
+@if (product is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="alert alert-warning">
+        <p>Are you sure you want to delete <strong>@product.Name</strong>?</p>
+        <button class="btn btn-danger" @onclick="ConfirmDelete">Delete</button>
+        <button class="btn btn-secondary ms-2" @onclick="Cancel">Cancel</button>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    BlazorApp.Data.Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductService.GetByIdAsync(Id);
+        if (product is null) Navigation.NavigateTo("/products");
+    }
+
+    async Task ConfirmDelete()
+    {
+        await ProductService.DeleteAsync(Id);
+        Navigation.NavigateTo("/products");
+    }
+
+    void Cancel() => Navigation.NavigateTo("/products");
+}

@@ -1,0 +1,49 @@
+﻿@page "/products/details/{Id:guid}"
+@using BlazorApp.Data
+@inject IProductService ProductService
+@inject NavigationManager Navigation
+
+<style>
+  /* Add custom styles here */
+  .card {
+    margin-bottom: 1rem;
+  }
+</style>
+
+<h3>Product Details</h3>
+
+@if (product is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@product.Name</h5>
+            <h6 class="card-subtitle mb-2 text-muted">@product.Price.ToString("C")</h6>
+            <p class="card-text">@product.Description</p>
+            <p><strong>In Stock:</strong> @(product.InStock ? "Yes" : "No")</p>
+            <p><small class="text-muted">Created: @product.CreatedAt.ToLocalTime().ToString("g")</small></p>
+
+            <button class="btn btn-primary" @onclick="Edit">Edit</button>
+            <button class="btn btn-secondary ms-2" @onclick="Back">Back</button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    BlazorApp.Data.Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductService.GetByIdAsync(Id);
+        if (product is null) Navigation.NavigateTo("/products");
+    }
+
+    void Edit() => Navigation.NavigateTo($"/products/edit/{Id}");
+    void Back() => Navigation.NavigateTo("/products");
+}

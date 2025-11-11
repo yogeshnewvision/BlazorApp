@@ -1,0 +1,63 @@
+﻿@page "/register"
+@using BlazorApp.Data
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+<h3>Register</h3>
+
+<EditForm Model="model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Email</label><br />
+        <InputText @bind-Value="model.Email" />
+    </div>
+
+    <div>
+        <label>Username</label><br />
+        <InputText @bind-Value="model.Username" />
+    </div>
+
+    <div>
+        <label>Password</label><br />
+        <InputText @bind-Value="model.Password" />
+    </div>
+
+    <div>
+        <label>Confirm password</label><br />
+        <InputText @bind-Value="model.ConfirmPassword" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(message))
+    {
+        <div>@message</div>
+    }
+
+    <div style="margin-top:10px">
+        <button type="submit">Register</button>
+        <button type="button" @onclick="BackToLogin" style="margin-left:8px">Back to Login</button>
+    </div>
+</EditForm>
+
+@code {
+    private BlazorApp.Data.RegisterRequest model = new();
+    private string? message;
+
+    private async Task HandleValidSubmit()
+    {
+        message = null;
+        var result = await AuthService.RegisterAsync(model);
+        message = result.Message;
+        if (result.Success)
+        {
+            // after successful registration, go to login
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private void BackToLogin()
+    {
+        Navigation.NavigateTo("/");
+    }
+}
